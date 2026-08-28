@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini-SIEM Dashboard</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #111827;
+    color: #f3f4f6;
+}
+.subtitle { color: #9ca3af; margin-bottom: 20px; }
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+.card, .section {
+    background: #1f2937;
+    padding: 18px;
+    border-radius: 10px;
+}
+.card h3 { margin: 0 0 10px; color: #9ca3af; }
+.number { font-size: 28px; font-weight: bold; }
+
+.section {
+    margin-bottom: 20px;
+    overflow-x: auto;
+}
+
+button {
+    padding: 8px 12px;
+    margin: 3px;
+    border: 0;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th, td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid #374151;
+}
+th { color: #9ca3af; }
+
+.filters button {
+    margin-bottom: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Mini-SIEM Dashboard</h1>
+<div class="subtitle">Local Security Monitoring Lab</div>
+
+<button onclick="loadDashboard()">Refresh</button>
+
+<div class="cards">
+    <div class="card"><h3>System</h3><div class="number" id="health">...</div></div>
+    <div class="card"><h3>Total Events</h3><div class="number" id="eventCount">0</div></div>
+    <div class="card"><h3>Total Alerts</h3><div class="number" id="alertCount">0</div></div>
+    <div class="card"><h3>Open Alerts</h3><div class="number" id="openCount">0</div></div>
+    <div class="card"><h3>Low</h3><div class="number" id="lowCount">0</div></div>
+    <div class="card"><h3>Medium</h3><div class="number" id="mediumCount">0</div></div>
+    <div class="card"><h3>High</h3><div class="number" id="highCount">0</div></div>
+</div>
+
+<div class="section">
+    <h2>Alert Filters</h2>
+    <div class="filters">
+        <button onclick="setFilter('ALL')">All</button>
+        <button onclick="setFilter('OPEN')">Open</button>
+        <button onclick="setFilter('ACKNOWLEDGED')">Acknowledged</button>
+        <button onclick="setFilter('CLOSED')">Closed</button>
+    </div>
+</div>
+
+<div class="section">
+<h2>Alerts</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Time</th>
+<th>Event</th>
+<th>Severity</th>
+<th>Status</th>
+<th>Description</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="alertsTable"></tbody>
+</table>
+</div>
+
+<div class="section">
+<h2>Events</h2>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Level</th>
+<th>Event</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody id="eventsTable"></tbody>
+</table>
+</div>
+
+<script>
+let allAlerts = [];
+let currentFilter = "ALL";
+
+async function updateStatus(id, status) {
+    const response = await fetch(`/api/alerts/${id}/status`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({status})
+    });
+
+    if (!response.ok) {
+        alert("Failed to update alert");
+        return;
+    }
+
+    await loadDashboard();
+}
+
+function setFilter(status) {
+    currentFilter = status;
+    renderAlerts();
+}
+
+function renderAlerts() {
+    const alerts = currentFilter === "ALL"
+        ? allAlerts
+        : allAlerts.filter(a => a.status === currentFilter);
+
+    document.getElementById("alertsTable").innerHTML =
+        alerts.map(a => `
+        <tr>
+            <td>${a.id}</td>
+            <td>${a.timestamp}</td>
+            <td>${a.event}</td>
+            <td>${a.severity}</td>
+            <td>${a.status}</td>
+            <td>${a.description}</td>
+            <td>
+                <button onclick="updateStatus(${a.id}, 'ACKNOWLEDGED')">Acknowledge</button>
+                <button onclick="updateStatus(${a.id}, 'CLOSED')">Close</button>
+            </td>
+        </tr>
+    `).join("");
+}
+
+async function loadDashboard() {
+    const health = await fetch("/api/health").then(r => r.json());
+    const alerts = await fetch("/api/alerts").then(r => r.json());
+    const events = await fetch("/api/events").then(r => r.json());
+
+    allAlerts = alerts;
+
+    document.getElementById("health").textContent = health.status.toUpperCase();
+    document.getElementById("eventCount").textContent = events.length;
+    document.getElementById("alertCount").textContent = alerts.length;
+    document.getElementById("openCount").textContent =
+        alerts.filter(a => a.status === "OPEN").length;
+
+    document.getElementById("lowCount").textContent =
+        alerts.filter(a => a.severity === "LOW").length;
+
+    document.getElementById("mediumCount").textContent =
+        alerts.filter(a => a.severity === "MEDIUM").length;
+
+    document.getElementById("highCount").textContent =
+        alerts.filter(a => a.severity === "HIGH").length;
+
+    renderAlerts();
+
+    document.getElementById("eventsTable").innerHTML =
+        events.map(e => `
+        <tr>
+            <td>${e.timestamp}</td>
+            <td>${e.level}</td>
+            <td>${e.event}</td>
+            <td>${JSON.stringify(e.details)}</td>
+        </tr>
+    `).join("");
+}
+
+loadDashboard();
+</script>
+
+</body>
+</html>

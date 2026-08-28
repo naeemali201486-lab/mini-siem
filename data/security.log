@@ -1,0 +1,4 @@
+2026-08-28T14:00:00+05:00 INFO user_login user=lab-user result=success
+2026-08-28T14:02:00+05:00 WARN auth_failure user=test result=failed
+2026-08-28T14:03:00+05:00 INFO user_login user=lab-user result=success
+2026-08-28T14:05:00+05:00 WARN rate_limit service=web-security-lab result=blocked

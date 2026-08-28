@@ -1,0 +1,38 @@
+[
+  {
+    "timestamp": "2026-08-28T14:00:00+05:00",
+    "level": "INFO",
+    "event": "user_login",
+    "details": {
+      "user": "lab-user",
+      "result": "success"
+    }
+  },
+  {
+    "timestamp": "2026-08-28T14:02:00+05:00",
+    "level": "WARN",
+    "event": "auth_failure",
+    "details": {
+      "user": "test",
+      "result": "failed"
+    }
+  },
+  {
+    "timestamp": "2026-08-28T14:03:00+05:00",
+    "level": "INFO",
+    "event": "user_login",
+    "details": {
+      "user": "lab-user",
+      "result": "success"
+    }
+  },
+  {
+    "timestamp": "2026-08-28T14:05:00+05:00",
+    "level": "WARN",
+    "event": "rate_limit",
+    "details": {
+      "service": "web-security-lab",
+      "result": "blocked"
+    }
+  }
+]
