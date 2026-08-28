@@ -15,6 +15,10 @@ RULES = {
         "severity": "LOW",
         "description": "Rate limit event detected",
     },
+    "unsupported_method": {
+        "severity": "LOW",
+        "description": "Unsupported HTTP method detected",
+    },
 }
 
 
