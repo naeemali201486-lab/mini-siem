@@ -19,6 +19,10 @@ RULES = {
         "severity": "LOW",
         "description": "Unsupported HTTP method detected",
     },
+    "html_input_detected": {
+        "severity": "MEDIUM",
+        "description": "HTML-sensitive input detected in local training endpoint",
+    },
 }
 
 
